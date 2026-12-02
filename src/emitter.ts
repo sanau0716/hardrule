@@ -8,6 +8,13 @@ export interface BuildResult {
   filesWritten: string[];
 }
 
+const GEMINI_TOOL_MAP: Array<[RegExp, string]> = [
+  [/\bBash\b/g, 'run_command'],
+  [/\bRead\b/g, 'read_file'],
+  [/\bWrite\b/g, 'write_file'],
+  [/\bEdit\b/g, 'edit_file'],
+];
+
 const TOOL_TRANSLATIONS: Record<TargetPlatform, Array<[RegExp, string]>> = {
   claude: [
     [/\brun_command\b/g, 'Bash'],
@@ -22,12 +29,8 @@ const TOOL_TRANSLATIONS: Record<TargetPlatform, Array<[RegExp, string]>> = {
   codex: [
     [/\bRead\b/g, 'read_file'],
   ],
-  gemini: [
-    [/\bBash\b/g, 'run_command'],
-    [/\bRead\b/g, 'read_file'],
-    [/\bWrite\b/g, 'write_file'],
-    [/\bEdit\b/g, 'edit_file'],
-  ],
+  gemini: GEMINI_TOOL_MAP,
+  antigravity: GEMINI_TOOL_MAP,
   copilot: [],
 };
 
@@ -88,7 +91,7 @@ function emitBundledMarkdown(
 export function buildTargets(
   rootDir: string,
   skills: SkillDocument[],
-  targets: TargetPlatform[] = ['claude', 'cursor', 'codex', 'gemini', 'copilot'],
+  targets: TargetPlatform[] = ['claude', 'cursor', 'codex', 'gemini', 'copilot', 'antigravity'],
   outSubdir = 'dist-agents'
 ): BuildResult {
   const absOut = path.resolve(rootDir, outSubdir);
@@ -114,6 +117,21 @@ export function buildTargets(
             content: `---\nname: ${skill.name}\ndescription: ${JSON.stringify(skill.description)}\n---\n\n${body}`,
           };
         })
+      );
+    } else if (target === 'antigravity') {
+      filesWritten.push(
+        ...emitPerSkillFiles(
+          skills,
+          path.join(absOut, 'antigravity', '.agents', 'skills'),
+          target,
+          (skill, body) => {
+            const slug = sanitizeSkillSlug(skill.name);
+            return {
+              relPath: path.join(slug, 'SKILL.md'),
+              content: `---\nname: ${skill.name}\ndescription: ${JSON.stringify(skill.description)}\n---\n\n${body}`,
+            };
+          }
+        )
       );
     } else if (target === 'cursor') {
       filesWritten.push(

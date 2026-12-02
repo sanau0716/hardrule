@@ -82,9 +82,9 @@ npx hardrule check .
 ```
 
 Running `hardrule compile` generates:
-- `.hardrule/guard.mjs` — zero-dependency hook compatible with Claude Code `PreToolUse` JSON stdin (exits with code `2` when blocked)
+- `.hardrule/guard.mjs` — zero-dependency hook supporting both **Claude Code** (`PreToolUse` exit `2`) and **Antigravity** (`PreToolUse` JSON `{"decision":"deny"|"allow"}`)
 - `.hardrule/pre-commit.sh` — git hook enforcing protected paths & required test commands
-- `.hardrule/claude-hooks.json` — ready-to-paste `PreToolUse` hook config
+- `.hardrule/claude-hooks.json` & `.hardrule/antigravity-hooks.json` — ready-to-use `PreToolUse` hook configs (use `hardrule compile --wire-antigravity` to merge directly into `.agents/hooks.json`)
 - `skill.lock` — SHA-256 hashes, script checksums, and capability/risk manifest
 
 ---
@@ -155,9 +155,10 @@ export default {
 ## Supported Agent Targets
 
 - **Claude Code** (`.claude/skills/<name>/SKILL.md` + `PreToolUse` hooks)
+- **Antigravity** (`.agents/skills/<name>/SKILL.md`, `GEMINI.md`, `.agents/rules/*.md` + `.agents/hooks.json`)
 - **Cursor** (`.cursor/rules/<name>.mdc` with `globs` & `alwaysApply`)
 - **OpenAI Codex** (`AGENTS.md`)
-- **Gemini CLI / Antigravity** (`.gemini/skills/<name>/SKILL.md`)
+- **Gemini CLI** (`.gemini/skills/<name>/SKILL.md`)
 - **GitHub Copilot** (`.github/copilot-instructions.md`)
 
 ---

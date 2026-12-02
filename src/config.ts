@@ -11,7 +11,9 @@ export interface LoadedWorkspaceConfig {
 }
 
 function defaultToolsForKind(kind: GuardKind): string[] {
-  if (kind === 'block_path') return ['Read', 'Write', 'Edit', 'Bash', 'read_file', 'run_command'];
+  if (kind === 'block_path') {
+    return ['Read', 'Write', 'Edit', 'Bash', 'read_file', 'write_file', 'edit_file', 'view_file', 'run_command'];
+  }
   if (kind === 'block_command') return ['Bash', 'run_command', 'terminal'];
   return ['pre-commit', 'PostToolUse'];
 }

@@ -1,6 +1,6 @@
 export type Severity = 'error' | 'warn' | 'info';
 
-export type TargetPlatform = 'claude' | 'cursor' | 'codex' | 'gemini' | 'copilot';
+export type TargetPlatform = 'claude' | 'cursor' | 'codex' | 'gemini' | 'copilot' | 'antigravity';
 
 export type GuardKind = 'block_path' | 'block_command' | 'require_check';
 
@@ -60,7 +60,7 @@ export interface SkillDocument {
   filePath: string;
   relativePath: string;
   rootDir: string;
-  sourceKind: 'skill-md' | 'agents-md' | 'claude-md' | 'cursor-rule';
+  sourceKind: 'skill-md' | 'agents-md' | 'claude-md' | 'cursor-rule' | 'gemini-md' | 'agents-rule';
   frontmatter: SkillFrontmatter;
   body: string;
   rawContent: string;

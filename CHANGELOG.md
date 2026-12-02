@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- Native **Antigravity** support: discovers `GEMINI.md` and `.agents/rules/*.md` files and warns (`TOK002`) when rule files exceed Antigravity's 24,000-byte cap.
+- Dual-protocol `.hardrule/guard.mjs` supporting Antigravity `PreToolUse` (`toolCall` stdin $\rightarrow$ `{"decision":"deny"|"allow"}` stdout) alongside Claude Code's `tool_name`/exit-`2` protocol.
+- `.hardrule/antigravity-hooks.json` output and `--wire-antigravity` flag on `hardrule compile` to safely merge `hardrule-guard` into `.agents/hooks.json`.
+- `antigravity` target in `hardrule build` emitting `.agents/skills/<name>/SKILL.md` with Antigravity tool mappings.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

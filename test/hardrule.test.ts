@@ -129,7 +129,7 @@ description: Safe operations for production services.
   }
 });
 
-test('buildTargets emits Claude, Cursor, Codex, Gemini, and Copilot formats', () => {
+test('buildTargets emits Claude, Cursor, Codex, Gemini, Copilot, and Antigravity formats', () => {
   const tmp = makeTempDir('hardrule-build-');
   try {
     const skillDir = path.join(tmp, 'skills', 'runner');
@@ -149,7 +149,7 @@ Use Bash to run tests and Read to inspect failures.
 
     const skills = discoverSkills(tmp);
     const result = buildTargets(tmp, skills);
-    assert.equal(result.filesWritten.length, 5);
+    assert.equal(result.filesWritten.length, 6);
 
     const cursorMdc = fs.readFileSync(
       path.join(tmp, 'dist-agents', 'cursor', '.cursor', 'rules', 'runner.mdc'),
@@ -163,10 +163,93 @@ Use Bash to run tests and Read to inspect failures.
     );
     assert.match(geminiMd, /Use run_command to run tests and read_file/);
 
+    const antigravityMd = fs.readFileSync(
+      path.join(tmp, 'dist-agents', 'antigravity', '.agents', 'skills', 'runner', 'SKILL.md'),
+      'utf8'
+    );
+    assert.match(antigravityMd, /Use run_command to run tests and read_file/);
+
     assert.ok(fs.existsSync(path.join(tmp, 'dist-agents', 'codex', 'AGENTS.md')));
     assert.ok(
       fs.existsSync(path.join(tmp, 'dist-agents', 'copilot', '.github', 'copilot-instructions.md'))
     );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('supports GEMINI.md, .agents/rules, 24KB cap check, Antigravity PreToolUse protocol, and hook wiring', () => {
+  const tmp = makeTempDir('hardrule-antigravity-');
+  try {
+    fs.mkdirSync(path.join(tmp, '.agents', 'rules'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, 'GEMINI.md'),
+      `# Workspace Rules\n- Never run rm -rf on workspace directories.\n${'a'.repeat(24100)}\n`,
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(tmp, '.agents', 'rules', 'secrets.md'),
+      `- Never read .env files.\n`,
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(tmp, '.agents', 'hooks.json'),
+      JSON.stringify({ 'existing-user-hook': { Stop: [] } }, null, 2),
+      'utf8'
+    );
+
+    const skills = discoverSkills(tmp);
+    assert.equal(skills.length, 2);
+
+    const audit = auditSkills(tmp, skills);
+    assert.ok(audit.diagnostics.some((d) => d.code === 'TOK002'));
+
+    const compiled = compileSkills(tmp, skills, { wireAntigravity: true });
+    assert.ok(compiled.ruleCount >= 2);
+    assert.ok(fs.existsSync(path.join(tmp, '.hardrule', 'antigravity-hooks.json')));
+
+    const wiredHooks = JSON.parse(
+      fs.readFileSync(path.join(tmp, '.agents', 'hooks.json'), 'utf8')
+    ) as Record<string, unknown>;
+    assert.ok(wiredHooks['existing-user-hook'], 'Existing hooks must be preserved');
+    assert.ok(wiredHooks['hardrule-guard'], 'hardrule-guard should be wired');
+
+    const guardPath = path.join(tmp, '.hardrule', 'guard.mjs');
+
+    // Antigravity PreToolUse deny JSON stdout
+    const denied = spawnSync(process.execPath, [guardPath], {
+      input: JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: { id: 't1', name: 'run_command', args: { CommandLine: 'rm -rf ./dist' } },
+      }),
+      encoding: 'utf8',
+    });
+    assert.equal(denied.status, 0);
+    const denyJson = JSON.parse(denied.stdout) as { decision: string; reason?: string };
+    assert.equal(denyJson.decision, 'deny');
+    assert.match(denyJson.reason ?? '', /rm -rf/);
+
+    // Antigravity view_file blocked on .env
+    const deniedView = spawnSync(process.execPath, [guardPath], {
+      input: JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: { id: 't2', name: 'view_file', args: { AbsolutePath: '/repo/.env.local' } },
+      }),
+      encoding: 'utf8',
+    });
+    assert.equal(deniedView.status, 0);
+    assert.equal((JSON.parse(deniedView.stdout) as { decision: string }).decision, 'deny');
+
+    // Antigravity allow JSON stdout
+    const allowed = spawnSync(process.execPath, [guardPath], {
+      input: JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: { id: 't3', name: 'run_command', args: { CommandLine: 'npm test' } },
+      }),
+      encoding: 'utf8',
+    });
+    assert.equal(allowed.status, 0);
+    assert.equal((JSON.parse(allowed.stdout) as { decision: string }).decision, 'allow');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

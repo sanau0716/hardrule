@@ -11,6 +11,7 @@ export interface CompileOptions {
   outDir?: string;
   writeLock?: boolean;
   verifyLock?: boolean;
+  wireAntigravity?: boolean;
   extraRules?: CompiledRule[];
 }
 
@@ -58,7 +59,7 @@ export function generateLockFile(skills: SkillDocument[]): SkillLockFile {
 
   return {
     version: 1,
-    generatedBy: 'hardrule@0.2.0',
+    generatedBy: 'hardrule@0.3.0',
     skills: entries,
   };
 }
@@ -134,17 +135,24 @@ async function main() {
   const cli = parseCliArgs(process.argv.slice(2));
   let toolName = cli.tool;
   let inputText = cli.input;
+  let isAntigravity = false;
 
-  // Claude Code / MCP PreToolUse hook protocol sends JSON over stdin
+  // Claude Code & Antigravity PreToolUse hooks send JSON over stdin
   if (!toolName && !process.stdin.isTTY) {
     const raw = fs.readFileSync(0, 'utf8').trim();
     if (raw) {
       try {
         const payload = JSON.parse(raw);
-        toolName = payload.tool_name || payload.tool || 'Bash';
-        inputText = typeof payload.tool_input === 'string'
-          ? payload.tool_input
-          : JSON.stringify(payload.tool_input ?? payload);
+        if (payload.toolCall || payload.hookEventName === 'PreToolUse') {
+          isAntigravity = true;
+          toolName = payload.toolCall?.name || 'run_command';
+          inputText = JSON.stringify(payload.toolCall?.args ?? payload);
+        } else {
+          toolName = payload.tool_name || payload.tool || 'Bash';
+          inputText = typeof payload.tool_input === 'string'
+            ? payload.tool_input
+            : JSON.stringify(payload.tool_input ?? payload);
+        }
       } catch {
         toolName = 'Bash';
         inputText = raw;
@@ -155,10 +163,17 @@ async function main() {
   const verdict = evaluate(toolName || 'Bash', inputText || '');
   if (!verdict.allowed) {
     const r = verdict.rule;
-    process.stderr.write(
-      \`[hardrule guard] BLOCKED by \${r.id}: \${r.reason} (tool=\${toolName})\\n\`
-    );
+    const msg = \`[hardrule guard] BLOCKED by \${r.id}: \${r.reason} (tool=\${toolName})\`;
+    if (isAntigravity) {
+      process.stdout.write(JSON.stringify({ decision: 'deny', reason: msg }) + '\\n');
+      process.exit(0);
+    }
+    process.stderr.write(msg + '\\n');
     process.exit(2);
+  }
+
+  if (isAntigravity) {
+    process.stdout.write(JSON.stringify({ decision: 'allow' }) + '\\n');
   }
   process.exit(0);
 }
@@ -242,6 +257,39 @@ export function compileSkills(
   };
   fs.writeFileSync(claudeHooksPath, JSON.stringify(claudeHooksConfig, null, 2), 'utf8');
   filesWritten.push(claudeHooksPath);
+
+  const antigravityHooksPath = path.join(outDir, 'antigravity-hooks.json');
+  const guardCommand = `node ${path.relative(path.join(absRoot, '.agents'), guardPath).replace(/\\/g, '/')}`;
+  const antigravityHooksConfig = {
+    'hardrule-guard': {
+      PreToolUse: [
+        {
+          matcher: 'run_command|read_file|write_file|edit_file|view_file',
+          hooks: [
+            {
+              type: 'command',
+              command: guardCommand,
+              timeout: 10,
+            },
+          ],
+        },
+      ],
+    },
+  };
+  fs.writeFileSync(antigravityHooksPath, `${JSON.stringify(antigravityHooksConfig, null, 2)}\n`, 'utf8');
+  filesWritten.push(antigravityHooksPath);
+
+  if (options.wireAntigravity) {
+    const agentsHooksPath = path.join(absRoot, '.agents', 'hooks.json');
+    fs.mkdirSync(path.dirname(agentsHooksPath), { recursive: true });
+    let merged: Record<string, unknown> = {};
+    if (fs.existsSync(agentsHooksPath)) {
+      merged = JSON.parse(fs.readFileSync(agentsHooksPath, 'utf8')) as Record<string, unknown>;
+    }
+    merged['hardrule-guard'] = antigravityHooksConfig['hardrule-guard'];
+    fs.writeFileSync(agentsHooksPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+    filesWritten.push(agentsHooksPath);
+  }
 
   const currentLock = generateLockFile(skills);
   let lockDrift: string[] = [];

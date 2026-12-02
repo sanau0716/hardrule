@@ -136,10 +136,15 @@ export function parseFrontmatter(raw: string): { frontmatter: SkillFrontmatter; 
 function classifySourceKind(filePath: string): SkillDocument['sourceKind'] | null {
   const base = path.basename(filePath);
   const lower = base.toLowerCase();
+  const normalized = filePath.replace(/\\/g, '/').toLowerCase();
   if (lower === 'skill.md') return 'skill-md';
   if (lower === 'agents.md') return 'agents-md';
   if (lower === 'claude.md') return 'claude-md';
+  if (lower === 'gemini.md') return 'gemini-md';
   if (lower === '.cursorrules' || lower.endsWith('.mdc')) return 'cursor-rule';
+  if ((normalized.includes('/.agents/rules/') || normalized.includes('/.agent/rules/')) && lower.endsWith('.md')) {
+    return 'agents-rule';
+  }
   return null;
 }
 

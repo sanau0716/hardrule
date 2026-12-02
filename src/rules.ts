@@ -13,7 +13,7 @@ const HEURISTIC_SPECS: HeuristicSpec[] = [
     cueRegex: /\b(?:never|do not|don't|must not|forbidden to|prohibited from)\b/i,
     itemRegex: /(\.env[^\s,;`'"]*|\bsecrets?\b|\bcredentials?\b|id_rsa|\.ssh)/gi,
     kind: 'block_path',
-    tools: ['Read', 'Write', 'Edit', 'Bash', 'run_command', 'read_file'],
+    tools: ['Read', 'Write', 'Edit', 'Bash', 'run_command', 'read_file', 'write_file', 'edit_file', 'view_file'],
     formatMatch: (target) => ({
       pattern: target,
       regexSource: target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
@@ -47,7 +47,9 @@ const HEURISTIC_SPECS: HeuristicSpec[] = [
 const DIRECTIVE_REGEX = /<!--\s*@guard\s+(block_path|block_command|require_check)\s*:\s*([^-\n]+?)\s*-->/gi;
 
 function defaultToolsForKind(kind: GuardKind): string[] {
-  if (kind === 'block_path') return ['Read', 'Write', 'Edit', 'Bash', 'read_file', 'run_command'];
+  if (kind === 'block_path') {
+    return ['Read', 'Write', 'Edit', 'Bash', 'read_file', 'write_file', 'edit_file', 'view_file', 'run_command'];
+  }
   if (kind === 'block_command') return ['Bash', 'run_command', 'terminal'];
   return ['pre-commit', 'PostToolUse'];
 }

@@ -17,7 +17,7 @@ import {
 } from './reporter.js';
 import type { TargetPlatform } from './types.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 function printHelp(): void {
   process.stdout.write(`
@@ -39,9 +39,10 @@ Options:
   --json                             Print machine-readable JSON output
   --strict                           Exit non-zero on errors or fragile rules
   --threshold <0..1>                 Collision similarity threshold (default: 0.45)
-  --targets <list>                   Comma-separated: claude,cursor,codex,gemini,copilot
+  --targets <list>                   claude,cursor,codex,gemini,copilot,antigravity
   --out <dir>                        Output directory for compile/build
   --verify-lock                      Fail if skill.lock does not match workspace skills
+  --wire-antigravity                 Merge hardrule-guard PreToolUse hook into .agents/hooks.json
   --suite <file>                     Explicit .skilltest.yaml file path
   --live                             Route prompts using a live LLM API (OpenAI/Anthropic/Ollama)
   --provider <openai|anthropic>      Live LLM provider override
@@ -247,6 +248,7 @@ async function main(): Promise<void> {
     const result = compileSkills(targetDir, skills, {
       outDir: typeof flags.out === 'string' ? flags.out : undefined,
       verifyLock: flags['verify-lock'] === true,
+      wireAntigravity: flags['wire-antigravity'] === true,
       extraRules: workspace.extraRules,
     });
     if (jsonMode) {
@@ -264,7 +266,7 @@ async function main(): Promise<void> {
     const rawTargets =
       typeof flags.targets === 'string'
         ? (flags.targets.split(',').map((t) => t.trim()) as TargetPlatform[])
-        : (['claude', 'cursor', 'codex', 'gemini', 'copilot'] as TargetPlatform[]);
+        : (['claude', 'cursor', 'codex', 'gemini', 'copilot', 'antigravity'] as TargetPlatform[]);
     const result = buildTargets(
       targetDir,
       skills,

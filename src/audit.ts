@@ -175,6 +175,21 @@ export function auditSkills(
       });
     }
 
+    if (
+      (skill.sourceKind === 'gemini-md' || skill.sourceKind === 'agents-md' || skill.sourceKind === 'agents-rule') &&
+      Buffer.byteLength(skill.rawContent, 'utf8') > 24000
+    ) {
+      diagnostics.push({
+        code: 'TOK002',
+        severity: 'warn',
+        category: 'tokens',
+        skillName: skill.name,
+        filePath: skill.relativePath,
+        message: `Rule file is ${Buffer.byteLength(skill.rawContent, 'utf8')} bytes (exceeds Antigravity 24,000-byte per-file cap).`,
+        suggestion: 'Split oversized guidelines into on-demand SKILL.md files to avoid truncation.',
+      });
+    }
+
     // 2. Invisible Unicode / Bidi override scan
     const lines = skill.rawContent.replace(/\r\n/g, '\n').split('\n');
     lines.forEach((line, idx) => {
