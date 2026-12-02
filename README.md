@@ -1,8 +1,17 @@
 # `hardrule` — Turn Soft `SKILL.md` Prose Into Deterministic Agent Guardrails
 
-> **Compiler, linter, and deterministic guardrail enforcer for `SKILL.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` across Claude Code, Cursor, OpenAI Codex, Gemini CLI, and GitHub Copilot.**
+[![npm version](https://img.shields.io/npm/v/hardrule?color=0ea5e9&label=npm)](https://www.npmjs.com/package/hardrule)
+[![CI](https://github.com/sanau0716/hardrule/actions/workflows/hardrule.yml/badge.svg)](https://github.com/sanau0716/hardrule/actions/workflows/hardrule.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+
+> **Compiler, linter, and deterministic guardrail enforcer for `SKILL.md`, `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` across Claude Code, Antigravity, Cursor, OpenAI Codex, Gemini CLI, and GitHub Copilot.**
 
 Stop trusting markdown prose to enforce hard boundaries on autonomous coding agents.
+
+<p align="center">
+  <img src="./assets/demo.svg" alt="hardrule CLI demo showing audit, compile, and live PreToolUse blocking" width="100%" />
+</p>
 
 ```text
   SKILL.md / AGENTS.md / .cursorrules
@@ -163,7 +172,7 @@ export default {
 
 ---
 
-## Try the Built-In Demo
+## Try the Built-In Demo & Benchmark
 
 ```bash
 npm install
@@ -171,6 +180,8 @@ npm run demo
 ```
 
 This audits `examples/vulnerable-workspace`, demonstrating trigger collisions (`deploy-vercel` vs `vercel-cli-helper`), unenforceable prose rules, a hidden HTML comment prompt injection, and a `curl | bash` bundled script.
+
+See [BENCHMARK.md](./BENCHMARK.md) for our audit of **21 public GitHub AI skill repositories (`1,877` files)**.
 
 ## License
 

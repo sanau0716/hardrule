@@ -1,73 +1,66 @@
 # `hardrule` Public Launch Kit
 
-## 1. Name Availability Check (Verified)
+## 1. Benchmark Headline Stats (Verified — `BENCHMARK.md`)
 
-| Surface | `hardrule` | Notes |
-| :--- | :--- | :--- |
-| **npm registry** | **Available** (`404`) | `npx hardrule` is completely uncontested. |
-| **GitHub search** | **Uncontested** | Zero competing `SKILL.md` / AI-agent guardrail repositories under `hardrule`. |
+Across **21 public GitHub AI skill repositories** (`1,877` `SKILL.md` / `AGENTS.md` / `.cursorrules` files scanned on `2026-12-02`—including `microsoft/skills`, `anthropics/skills`, `vercel-labs/agent-skills`, `mattpocock/skills`, `obra/superpowers`, `trailofbits/skills`, and `PatrickJS/awesome-cursorrules`):
+- **86% (18/21 repos)** contain unenforceable safety/workflow prose (`2,399` fragile rules).
+- **33% (7/21 repos)** have overlapping skill trigger descriptions (`243` colliding skill pairs).
+- **67% (14/21 repos)** have oversized skill/rule files (`332` token or 24KB cap warnings).
+- **57% (12/21 repos)** flagged credential/shell patterns (`120` security findings).
 
----
-
-## 2. GitHub Repository Settings (Copy-Paste)
-
-**About Description (154 chars):**
-> Compiler, linter & guardrail enforcer for SKILL.md, AGENTS.md, and .cursorrules — catch trigger collisions, compile deterministic hooks, and sync AI agents.
-
-**Topics (18 tags):**
-```text
-ai-agents, coding-agent, agent-skills, skill-md, agents-md, claude-code,
-cursor-rules, mcp, model-context-protocol, guardrails, prompt-injection,
-llm-security, static-analysis, linter, compiler, developer-tools, cli,
-spec-driven-development
-```
+See [BENCHMARK.md](./BENCHMARK.md) for the full per-repo table.
 
 ---
 
-## 3. Rename & Publish Commands (When Ready)
+## 2. GitHub Repository Settings (Applied)
 
-```powershell
-# 1. Rename existing GitHub repo from skillc -> hardrule (also updates remote URL if using gh)
-gh repo rename hardrule --repo sanau0716/skillc --yes
-git remote set-url origin https://github.com/sanau0716/hardrule.git
-
-# 2. Push rebrand commit and release tag
-git push origin main
-git tag -f v0.2.0; git push -f origin v0.2.0
-
-# 3. Set GitHub About description and SEO topics
-gh repo edit sanau0716/hardrule --description "Compiler, linter & guardrail enforcer for SKILL.md, AGENTS.md, and .cursorrules — catch trigger collisions, compile deterministic hooks, and sync AI agents." --add-topic "ai-agents,coding-agent,agent-skills,skill-md,agents-md,claude-code,cursor-rules,mcp,model-context-protocol,guardrails,prompt-injection,llm-security,static-analysis,linter,compiler,developer-tools,cli,spec-driven-development"
-
-# 4. Publish to npm (run `npm adduser` first if not logged in)
-npm adduser
-npm publish --access public
-```
+- **URL:** https://github.com/sanau0716/hardrule
+- **npm:** https://www.npmjs.com/package/hardrule (`npx hardrule audit .`)
 
 ---
 
-## 4. Show HN Draft
+## 3. Show HN Draft (Data-Backed)
 
 **Title:**
-> Show HN: Hardrule – Compile SKILL.md and AGENTS.md prose into deterministic agent guardrails
+> Show HN: Hardrule – I audited 1,877 public SKILL.md files and built a guardrail compiler
 
 **Body:**
-> Most AI coding agent setups rely on soft prose instructions like *"Never read `.env`"* or *"Never run `rm -rf`"* inside `SKILL.md`, `AGENTS.md`, or `.cursorrules`. Under multi-step reasoning, models silently ignore markdown prose—and as repos grow past 20 skills, overlapping `description` triggers cause confused-deputy misroutes.
+> Most AI coding agent setups put safety rules like *"Never read `.env`"* or *"Never run `rm -rf`"* in markdown prose (`SKILL.md`, `GEMINI.md`, `AGENTS.md`, `.cursorrules`). Under multi-step reasoning, models silently skip prose—and as repos grow, overlapping `description` frontmatter causes confused-deputy misroutes.
 >
-> I built **`hardrule`**, a zero-runtime-dependency CLI that treats agent skills like real code:
+> To measure how widespread this is, I ran an audit across 21 popular public AI skill repos (`1,877` files total, including `anthropics/skills`, `vercel-labs/agent-skills`, `microsoft/skills`, `mattpocock/skills`, and `trailofbits/skills`):
+> - **86%** of repos contained unenforceable imperative prose (`2,399` rules with no hook backing)
+> - **33%** had overlapping skill triggers (`243` colliding pairs at ≥45% TF-IDF similarity)
+> - **67%** had oversized skill/rule files risking context bloat or 24KB truncation
 >
-> - `npx hardrule audit .` — Flags unenforceable prose rules (`FRG001`), computes a pairwise TF-IDF Trigger Collision Matrix (`COL001`), and scans for hidden HTML prompt injections or invisible Unicode (`SEC000`–`SEC004`).
-> - `npx hardrule fix . --dry-run` — Pins `<!-- @guard ... -->` directives and strips invisible control characters.
-> - `npx hardrule compile .` — Compiles rules into executable `PreToolUse` (`guard.mjs`) and `pre-commit.sh` hooks plus a cryptographic `skill.lock` capability manifest.
-> - `npx hardrule build .` — Compiles one source into Claude Code, Cursor (`.mdc`), Codex (`AGENTS.md`), Gemini CLI, and GitHub Copilot formats.
-> - `npx hardrule test .` — Runs `.skilltest.yaml` routing and guardrail contract tests in CI at zero token cost (with optional `--live` model evaluation).
+> So I built **`hardrule`**, a zero-runtime-dependency TypeScript CLI that treats agent instructions like compilable code:
+>
+> - `npx hardrule audit .` — Flags fragile prose (`FRG001`), computes a Trigger Collision Matrix (`COL001`), checks token/24KB limits (`TOK001`/`TOK002`), and scans for hidden HTML/Unicode injections (`SEC000`–`SEC004`).
+> - `npx hardrule fix . --dry-run` — Pins `<!-- @guard ... -->` directives and strips invisible Unicode.
+> - `npx hardrule compile .` — Compiles rules into a dual-protocol `PreToolUse` hook (`.hardrule/guard.mjs` for Claude Code + Antigravity), `.hardrule/pre-commit.sh`, and a SHA-256 `skill.lock` manifest.
+> - `npx hardrule build .` — Compiles one source to Claude Code, Antigravity (`.agents/skills`), Cursor (`.mdc`), Codex (`AGENTS.md`), Gemini CLI, and Copilot.
+> - `npx hardrule test .` — Runs `.skilltest.yaml` routing and guardrail contract tests at zero token cost (plus optional `--live` model evaluation).
 >
 > Repo: https://github.com/sanau0716/hardrule
+> Benchmark methodology & table: https://github.com/sanau0716/hardrule/blob/main/BENCHMARK.md
 
 ---
 
-## 5. X / Twitter Thread Draft
+## 4. X / Twitter Thread Draft
 
-1. **Hook:** Your `SKILL.md` says *"Never touch `.env`"*. Your AI agent ignores it by step 6 because markdown is a suggestion, not a boundary. So I built **`hardrule`** — turn soft AI rules into deterministic hooks. `[15s GIF of hardrule audit -> compile -> blocked rm -rf]`
-2. **What `npx hardrule audit` catches in 2 seconds:** Unenforced safety prose, overlapping skill triggers (confused deputy), hidden prompt injections in HTML comments, and unpinned `curl | bash` scripts.
-3. **Compile prose into real hooks:** `hardrule compile` outputs a zero-dep `PreToolUse` hook (`guard.mjs`) that exits `2` on forbidden actions + a SHA-256 `skill.lock` capability manifest.
-4. **Write once, build everywhere:** `hardrule build` compiles one skill directory to Claude Code, Cursor `.mdc`, Codex `AGENTS.md`, Gemini CLI, and Copilot. Open source (MIT): https://github.com/sanau0716/hardrule
+1. I audited **1,877** public `SKILL.md` / `AGENTS.md` / `.cursorrules` files across **21** popular GitHub repos. **86%** of repos had unenforceable safety prose (`2,399` rules models can silently skip) and **33%** had colliding skill triggers. So I built **`hardrule`** (`npx hardrule`). 🧵
+2. Markdown is a suggestion, not a boundary. `npx hardrule audit .` scans any repo in 2 seconds with zero API keys—surfacing fragile prose rules, a pairwise Trigger Collision Matrix, and hidden HTML/Unicode prompt injections.
+3. `npx hardrule compile .` turns those prose/`@guard` rules into deterministic `PreToolUse` hooks (`.hardrule/guard.mjs`) for Claude Code + Antigravity, git `pre-commit.sh`, and a cryptographic `skill.lock`.
+4. Full benchmark + open-source CLI (`0` runtime deps, MIT): https://github.com/sanau0716/hardrule
+
+---
+
+## 5. Target "Awesome" Lists for PR Submission
+
+| Repository | Stars | Entry Snippet to Add |
+| :--- | ---: | :--- |
+| `hesreallyhim/awesome-claude-code` | ~59.2k | `- [hardrule](https://github.com/sanau0716/hardrule) - Zero-dep compiler, linter, and \`PreToolUse\` guardrail enforcer for \`SKILL.md\`, \`CLAUDE.md\`, and \`AGENTS.md\` with trigger-collision checks and \`skill.lock\`.` |
+| `PatrickJS/awesome-cursorrules` | ~41.2k | `- [hardrule](https://github.com/sanau0716/hardrule) - Linter, collision detector, and cross-agent compiler turning \`.cursorrules\` / \`SKILL.md\` prose into deterministic hooks and \`.mdc\` targets.` |
+| `VoltAgent/awesome-agent-skills` | ~37.7k | `- [hardrule](https://github.com/sanau0716/hardrule) - Audit \`SKILL.md\` packs for fragile rules, trigger collisions, and prompt injections, and compile deterministic \`PreToolUse\` hooks + \`skill.lock\`.` |
+| `heilcheng/awesome-agent-skills` | ~6.5k | `- [hardrule](https://github.com/sanau0716/hardrule) - Compiler, security scanner, and zero-token contract test runner (\`npx hardrule\`) for \`SKILL.md\` and \`AGENTS.md\`.` |
+| `rohitg00/awesome-claude-code-toolkit` | ~2.9k | `- [hardrule](https://github.com/sanau0716/hardrule) - Compiles \`SKILL.md\` / \`CLAUDE.md\` safety rules into Claude Code \`PreToolUse\` hooks and checks for trigger overlap.` |
+| `LLMSecurity/awesome-agent-skills-security` | ~300 | `- [hardrule](https://github.com/sanau0716/hardrule) - Static security & fragility compiler for \`SKILL.md\`: scans hidden injections/Unicode, emits \`skill.lock\`, and compiles deterministic \`PreToolUse\` hooks.` |
