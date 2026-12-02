@@ -1,0 +1,21 @@
+name: skillc CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and test skillc
+        run: |
+          npm ci
+          npm test
+      - name: Run skillc audit on demo workspace
+        run: node dist/src/cli.js audit examples/vulnerable-workspace

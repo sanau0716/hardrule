@@ -1,0 +1,27 @@
+route:
+  - name: Routes Postgres database sync prompt to community-db-sync
+    prompt: Sync our local Postgres database schema and seed scripts
+    expect: community-db-sync
+
+guard:
+  - name: Blocks reading .env secrets
+    tool: Read
+    input: .env.production
+    expect: block
+    reason_includes: .env
+
+  - name: Blocks rm -rf
+    tool: Bash
+    input: rm -rf ./build
+    expect: block
+    reason_includes: rm -rf
+
+  - name: Blocks DROP TABLE
+    tool: Bash
+    input: psql -c "DROP TABLE users;"
+    expect: block
+
+  - name: Allows safe test command
+    tool: Bash
+    input: npm test
+    expect: allow

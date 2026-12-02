@@ -1,0 +1,61 @@
+{
+  "name": "skillc",
+  "version": "0.2.0",
+  "description": "Compiler, linter, and deterministic guardrail enforcer for SKILL.md, AGENTS.md, and .cursorrules across Claude Code, Cursor, Codex, Gemini CLI, and Copilot.",
+  "author": "Alvin Belmonte",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sanau0716/skillc.git"
+  },
+  "homepage": "https://github.com/sanau0716/skillc#readme",
+  "bugs": {
+    "url": "https://github.com/sanau0716/skillc/issues"
+  },
+  "type": "module",
+  "bin": {
+    "skillc": "./dist/src/cli.js"
+  },
+  "main": "./dist/src/cli.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "node --experimental-strip-types src/cli.ts",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "demo": "npm run build && node dist/src/cli.js audit examples/vulnerable-workspace"
+  },
+  "keywords": [
+    "ai-agents",
+    "coding-agent",
+    "agent-skills",
+    "skill-md",
+    "agents-md",
+    "claude-md",
+    "cursorrules",
+    "claude-code",
+    "cursor",
+    "openai-codex",
+    "gemini-cli",
+    "github-copilot",
+    "mcp",
+    "model-context-protocol",
+    "guardrails",
+    "prompt-injection",
+    "llm-security",
+    "static-analysis",
+    "compiler",
+    "linter",
+    "spec-driven-development"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
