@@ -14,6 +14,7 @@ const IGNORED_DIRS = new Set([
   '.git',
   'dist',
   'dist-agents',
+  '.hardrule',
   '.skillc',
   '.next',
   '__pycache__',

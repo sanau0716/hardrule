@@ -21,16 +21,16 @@ const VERSION = '0.2.0';
 
 function printHelp(): void {
   process.stdout.write(`
-skillc v${VERSION} — Compiler, linter & deterministic guardrail enforcer for AI Skills
+hardrule v${VERSION} — Compiler, linter & deterministic guardrail enforcer for AI Skills
 
 Usage:
-  skillc init [dir]                  Scaffold starter SKILL.md, config & tests.skilltest.yaml
-  skillc audit [dir] [options]       Scan for fragile rules, collisions & prompt injections
-  skillc fix [dir] [options]         Auto-pin @guard rules, strip hidden unicode & print hints
-  skillc compile [dir] [options]     Compile prose/@guard/plugin rules into hooks + skill.lock
-  skillc build [dir] [options]       Emit targets for Claude, Cursor, Codex, Gemini & Copilot
-  skillc test [dir] [options]        Run routing & guardrail contract tests (static or --live)
-  skillc check [dir] [options]       Run audit + verify-lock + test in CI
+  hardrule init [dir]                  Scaffold starter SKILL.md, config & tests.skilltest.yaml
+  hardrule audit [dir] [options]       Scan for fragile rules, collisions & prompt injections
+  hardrule fix [dir] [options]         Auto-pin @guard rules, strip hidden unicode & print hints
+  hardrule compile [dir] [options]     Compile prose/@guard/plugin rules into hooks + skill.lock
+  hardrule build [dir] [options]       Emit targets for Claude, Cursor, Codex, Gemini & Copilot
+  hardrule test [dir] [options]        Run routing & guardrail contract tests (static or --live)
+  hardrule check [dir] [options]       Run audit + verify-lock + test in CI
 
 Options:
   --fix                              Apply auto-remediations during \`audit\`
@@ -82,7 +82,7 @@ function runInit(targetDir: string): void {
   const abs = path.resolve(targetDir);
   const skillPath = path.join(abs, 'skills', 'safe-repo-ops', 'SKILL.md');
   const testPath = path.join(abs, 'tests.skilltest.yaml');
-  const configPath = path.join(abs, 'skillc.config.json');
+  const configPath = path.join(abs, 'hardrule.config.json');
 
   fs.mkdirSync(path.dirname(skillPath), { recursive: true });
   if (!fs.existsSync(skillPath)) {
@@ -153,7 +153,7 @@ guard:
     );
   }
 
-  process.stdout.write(`Initialized skillc workspace in ${abs}\nRun: skillc audit "${abs}"\n`);
+  process.stdout.write(`Initialized hardrule workspace in ${abs}\nRun: hardrule audit "${abs}"\n`);
 }
 
 async function main(): Promise<void> {
@@ -343,6 +343,6 @@ async function main(): Promise<void> {
 
 main().catch((err: unknown) => {
   const message = err instanceof Error ? err.message : String(err);
-  process.stderr.write(`skillc error: ${message}\n`);
+  process.stderr.write(`hardrule error: ${message}\n`);
   process.exit(1);
 });

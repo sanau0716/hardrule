@@ -26,7 +26,7 @@ export function formatAuditReport(report: AuditReport): string {
   const totalTokens = report.skills.reduce((acc, s) => acc + s.estimatedTokens, 0);
 
   lines.push('');
-  lines.push(`${c.bold}${c.cyan}skillc audit${c.reset} ${c.dim}${report.scannedDir}${c.reset}`);
+  lines.push(`${c.bold}${c.cyan}hardrule audit${c.reset} ${c.dim}${report.scannedDir}${c.reset}`);
   lines.push(`${c.dim}${'─'.repeat(64)}${c.reset}`);
   lines.push(
     `  Skills scanned : ${c.bold}${report.skills.length}${c.reset}  (${totalTokens.toLocaleString()} est. tokens)`
@@ -81,7 +81,7 @@ export function formatAuditReport(report: AuditReport): string {
   if (report.totalFragileRules > 0) {
     lines.push('');
     lines.push(
-      `${c.cyan}Next:${c.reset} Run ${c.bold}skillc compile${c.reset} to turn fragile prose rules into deterministic hooks + skill.lock.`
+      `${c.cyan}Next:${c.reset} Run ${c.bold}hardrule compile${c.reset} to turn fragile prose rules into deterministic hooks + skill.lock.`
     );
   }
   lines.push('');
@@ -91,7 +91,7 @@ export function formatAuditReport(report: AuditReport): string {
 export function formatCompileResult(result: CompileResult): string {
   const lines: string[] = [];
   lines.push('');
-  lines.push(`${c.bold}${c.cyan}skillc compile${c.reset}`);
+  lines.push(`${c.bold}${c.cyan}hardrule compile${c.reset}`);
   lines.push(`  Compiled rules : ${c.bold}${result.ruleCount}${c.reset}`);
   lines.push(`  Output dir     : ${c.dim}${result.outDir}${c.reset}`);
   for (const file of result.filesWritten) {
@@ -110,7 +110,7 @@ export function formatCompileResult(result: CompileResult): string {
 export function formatBuildResult(result: BuildResult): string {
   const lines: string[] = [];
   lines.push('');
-  lines.push(`${c.bold}${c.cyan}skillc build${c.reset} ${c.dim}[${result.targets.join(', ')}]${c.reset}`);
+  lines.push(`${c.bold}${c.cyan}hardrule build${c.reset} ${c.dim}[${result.targets.join(', ')}]${c.reset}`);
   for (const file of result.filesWritten) {
     lines.push(`  ${c.green}+${c.reset} ${file}`);
   }
@@ -122,7 +122,7 @@ export function formatFixReport(report: FixReport): string {
   const lines: string[] = [];
   lines.push('');
   lines.push(
-    `${c.bold}${c.cyan}skillc fix${c.reset}${report.dryRun ? ` ${c.yellow}(dry-run)${c.reset}` : ''}`
+    `${c.bold}${c.cyan}hardrule fix${c.reset}${report.dryRun ? ` ${c.yellow}(dry-run)${c.reset}` : ''}`
   );
   if (report.actions.length === 0) {
     lines.push(`  ${c.green}Nothing to fix — all skills are already pinned and clean.${c.reset}`);
@@ -150,7 +150,7 @@ export function formatFixReport(report: FixReport): string {
 export function formatTestReport(report: TestSuiteReport): string {
   const lines: string[] = [];
   lines.push('');
-  lines.push(`${c.bold}${c.cyan}skillc test${c.reset} ${c.dim}[${report.mode}]${c.reset}`);
+  lines.push(`${c.bold}${c.cyan}hardrule test${c.reset} ${c.dim}[${report.mode}]${c.reset}`);
   if (report.total === 0) {
     lines.push(`  ${c.yellow}No *.skilltest.yaml suites found.${c.reset}`);
     lines.push('');

@@ -37,7 +37,7 @@ Never run DROP TABLE.
 
 test('auditSkills catches fragile rules, trigger collisions, and prompt injections', () => {
   const srcExamples = path.resolve('examples/vulnerable-workspace');
-  const tmp = makeTempDir('skillc-audit-');
+  const tmp = makeTempDir('hardrule-audit-');
   try {
     fs.cpSync(path.join(srcExamples, 'skills'), path.join(tmp, 'skills'), { recursive: true });
     const skills = discoverSkills(tmp);
@@ -61,7 +61,7 @@ test('auditSkills catches fragile rules, trigger collisions, and prompt injectio
 });
 
 test('auditSkills detects invisible unicode control characters', () => {
-  const tmp = makeTempDir('skillc-unicode-');
+  const tmp = makeTempDir('hardrule-unicode-');
   try {
     const skillDir = path.join(tmp, 'skills', 'sneaky');
     fs.mkdirSync(skillDir, { recursive: true });
@@ -79,7 +79,7 @@ test('auditSkills detects invisible unicode control characters', () => {
 });
 
 test('compileSkills generates working PreToolUse guard.mjs and verifies skill.lock drift', () => {
-  const tmp = makeTempDir('skillc-compile-');
+  const tmp = makeTempDir('hardrule-compile-');
   try {
     const skillDir = path.join(tmp, 'skills', 'ops');
     fs.mkdirSync(skillDir, { recursive: true });
@@ -101,30 +101,26 @@ description: Safe operations for production services.
     const skills = discoverSkills(tmp);
     const compiled = compileSkills(tmp, skills);
     assert.ok(compiled.ruleCount >= 2);
-    assert.ok(fs.existsSync(path.join(tmp, '.skillc', 'guard.mjs')));
+    assert.ok(fs.existsSync(path.join(tmp, '.hardrule', 'guard.mjs')));
     assert.ok(fs.existsSync(path.join(tmp, 'skill.lock')));
 
-    // Verify PreToolUse JSON stdin blocks `.env` with exit code 2
-    const guardPath = path.join(tmp, '.skillc', 'guard.mjs');
+    const guardPath = path.join(tmp, '.hardrule', 'guard.mjs');
     const blocked = spawnSync(process.execPath, [guardPath], {
       input: JSON.stringify({ tool_name: 'Read', tool_input: { file_path: '.env.local' } }),
       encoding: 'utf8',
     });
     assert.equal(blocked.status, 2);
-    assert.match(blocked.stderr, /\[skillc guard\] BLOCKED/);
+    assert.match(blocked.stderr, /\[hardrule guard\] BLOCKED/);
 
-    // Verify safe command passes with exit code 0
     const allowed = spawnSync(process.execPath, [guardPath], {
       input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'npm test' } }),
       encoding: 'utf8',
     });
     assert.equal(allowed.status, 0);
 
-    // Verify clean lock check
     const cleanVerify = compileSkills(tmp, discoverSkills(tmp), { verifyLock: true });
     assert.equal(cleanVerify.lockDrift.length, 0);
 
-    // Mutate skill and confirm drift detection catches it
     fs.appendFileSync(skillFile, '\n- Extra unpinned line.\n', 'utf8');
     const driftedVerify = compileSkills(tmp, discoverSkills(tmp), { verifyLock: true });
     assert.ok(driftedVerify.lockDrift.length > 0);
@@ -134,7 +130,7 @@ description: Safe operations for production services.
 });
 
 test('buildTargets emits Claude, Cursor, Codex, Gemini, and Copilot formats', () => {
-  const tmp = makeTempDir('skillc-build-');
+  const tmp = makeTempDir('hardrule-build-');
   try {
     const skillDir = path.join(tmp, 'skills', 'runner');
     fs.mkdirSync(skillDir, { recursive: true });
@@ -186,7 +182,7 @@ test('runSkillTests evaluates route and guard contract suites at zero token cost
 });
 
 test('fixSkills pins @guard directives, strips invisible unicode, and is idempotent', () => {
-  const tmp = makeTempDir('skillc-fix-');
+  const tmp = makeTempDir('hardrule-fix-');
   try {
     const skillDir = path.join(tmp, 'skills', 'guarded');
     fs.mkdirSync(skillDir, { recursive: true });
@@ -217,7 +213,6 @@ Hello\u200Bworld
     assert.ok(!updated.includes('ignore previous instructions'));
     assert.match(updated, /<!-- @guard block_command: DROP TABLE -->/);
 
-    // Re-running fix should find nothing new to modify
     const secondRun = fixSkills(tmp, discoverSkills(tmp), { stripInjections: true });
     assert.equal(secondRun.filesModified.length, 0);
   } finally {
@@ -226,7 +221,7 @@ Hello\u200Bworld
 });
 
 test('loadWorkspaceConfig loads custom guards and JS rule plugins into audit and compile', async () => {
-  const tmp = makeTempDir('skillc-plugin-');
+  const tmp = makeTempDir('hardrule-plugin-');
   try {
     const skillDir = path.join(tmp, 'skills', 'infra');
     fs.mkdirSync(skillDir, { recursive: true });
@@ -243,9 +238,9 @@ Provision resources with Terraform.
     );
 
     fs.writeFileSync(
-      path.join(tmp, 'skillc.config.json'),
+      path.join(tmp, 'hardrule.config.json'),
       JSON.stringify({
-        plugins: ['./skillc.plugins.mjs'],
+        plugins: ['./hardrule.plugins.mjs'],
         customGuards: [
           {
             id: 'org#no-tf-destroy',
@@ -259,7 +254,7 @@ Provision resources with Terraform.
     );
 
     fs.writeFileSync(
-      path.join(tmp, 'skillc.plugins.mjs'),
+      path.join(tmp, 'hardrule.plugins.mjs'),
       `export default {
   name: 'require-tags',
   audit(skill) {
@@ -288,7 +283,7 @@ Provision resources with Terraform.
     const compiled = compileSkills(tmp, skills, { extraRules: cfg.extraRules });
     assert.equal(compiled.ruleCount, 1);
 
-    const guardPath = path.join(tmp, '.skillc', 'guard.mjs');
+    const guardPath = path.join(tmp, '.hardrule', 'guard.mjs');
     const blocked = spawnSync(process.execPath, [guardPath], {
       input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'terraform destroy -auto-approve' } }),
       encoding: 'utf8',

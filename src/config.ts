@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { CompiledRule, GuardKind, SkillcConfig, SkillcPlugin } from './types.js';
+import type { CompiledRule, GuardKind, HardruleConfig, HardrulePlugin } from './types.js';
 
 export interface LoadedWorkspaceConfig {
   configPath?: string;
-  config: SkillcConfig;
-  plugins: SkillcPlugin[];
+  config: HardruleConfig;
+  plugins: HardrulePlugin[];
   extraRules: CompiledRule[];
 }
 
@@ -23,7 +23,7 @@ function toRegexSource(pattern: string): string {
 
 function normalizeGuards(
   sourceLabel: string,
-  guards: SkillcConfig['customGuards']
+  guards: HardruleConfig['customGuards']
 ): CompiledRule[] {
   if (!guards) return [];
   return guards.map((g, idx) => ({
@@ -42,36 +42,36 @@ function normalizeGuards(
 
 export async function loadWorkspaceConfig(rootDir: string): Promise<LoadedWorkspaceConfig> {
   const absRoot = path.resolve(rootDir);
-  const candidates = ['skillc.config.json', '.skillc.config.json'];
+  const candidates = ['hardrule.config.json', '.hardrule.config.json'];
   const configPath = candidates
     .map((f) => path.join(absRoot, f))
     .find((p) => fs.existsSync(p));
 
-  let config: SkillcConfig = {};
+  let config: HardruleConfig = {};
   if (configPath) {
-    config = JSON.parse(fs.readFileSync(configPath, 'utf8')) as SkillcConfig;
+    config = JSON.parse(fs.readFileSync(configPath, 'utf8')) as HardruleConfig;
   }
 
-  const plugins: SkillcPlugin[] = [];
+  const plugins: HardrulePlugin[] = [];
   const extraRules: CompiledRule[] = [
-    ...normalizeGuards(configPath ? path.basename(configPath) : 'skillc.config.json', config.customGuards),
+    ...normalizeGuards(configPath ? path.basename(configPath) : 'hardrule.config.json', config.customGuards),
   ];
 
   const pluginPaths = [...(config.plugins ?? [])];
-  const defaultPluginPath = path.join(absRoot, 'skillc.plugins.mjs');
-  if (fs.existsSync(defaultPluginPath) && !pluginPaths.includes('./skillc.plugins.mjs')) {
-    pluginPaths.push('./skillc.plugins.mjs');
+  const defaultPluginPath = path.join(absRoot, 'hardrule.plugins.mjs');
+  if (fs.existsSync(defaultPluginPath) && !pluginPaths.includes('./hardrule.plugins.mjs')) {
+    pluginPaths.push('./hardrule.plugins.mjs');
   }
 
   for (const rel of pluginPaths) {
     const absPlugin = path.resolve(absRoot, rel);
     if (!fs.existsSync(absPlugin)) {
-      throw new Error(`Configured skillc plugin not found: ${absPlugin}`);
+      throw new Error(`Configured hardrule plugin not found: ${absPlugin}`);
     }
     const mod = (await import(pathToFileURL(absPlugin).href)) as {
-      default?: SkillcPlugin;
-    } & Partial<SkillcPlugin>;
-    const plugin: SkillcPlugin = mod.default ?? {
+      default?: HardrulePlugin;
+    } & Partial<HardrulePlugin>;
+    const plugin: HardrulePlugin = mod.default ?? {
       name: mod.name ?? path.basename(absPlugin),
       audit: mod.audit,
       guards: mod.guards,

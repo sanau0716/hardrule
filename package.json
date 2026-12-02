@@ -1,19 +1,19 @@
 {
-  "name": "skillc",
+  "name": "hardrule",
   "version": "0.2.0",
   "description": "Compiler, linter, and deterministic guardrail enforcer for SKILL.md, AGENTS.md, and .cursorrules across Claude Code, Cursor, Codex, Gemini CLI, and Copilot.",
   "author": "Alvin Belmonte",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sanau0716/skillc.git"
+    "url": "git+https://github.com/sanau0716/hardrule.git"
   },
-  "homepage": "https://github.com/sanau0716/skillc#readme",
+  "homepage": "https://github.com/sanau0716/hardrule#readme",
   "bugs": {
-    "url": "https://github.com/sanau0716/skillc/issues"
+    "url": "https://github.com/sanau0716/hardrule/issues"
   },
   "type": "module",
   "bin": {
-    "skillc": "dist/src/cli.js"
+    "hardrule": "dist/src/cli.js"
   },
   "main": "./dist/src/cli.js",
   "files": [

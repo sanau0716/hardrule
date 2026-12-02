@@ -4,8 +4,8 @@ import type {
   AuditReport,
   CollisionPair,
   Diagnostic,
+  HardrulePlugin,
   Severity,
-  SkillcPlugin,
   SkillDocument,
 } from './types.js';
 
@@ -119,7 +119,7 @@ export function computeTfIdfCosine(
 }
 
 function hasCompiledGuardArtifact(rootDir: string): boolean {
-  return fs.existsSync(path.join(rootDir, '.skillc', 'guard.mjs'));
+  return fs.existsSync(path.join(rootDir, '.hardrule', 'guard.mjs'));
 }
 
 function gradeFromScore(score: number): AuditReport['grade'] {
@@ -133,7 +133,7 @@ function gradeFromScore(score: number): AuditReport['grade'] {
 
 export interface AuditOptions {
   collisionThreshold?: number;
-  plugins?: SkillcPlugin[];
+  plugins?: HardrulePlugin[];
 }
 
 export function auditSkills(
@@ -211,7 +211,7 @@ export function auditSkills(
             message: matchingRule
               ? `Unenforced hard rule ("${matchingRule.pattern}") — LLM can ignore markdown prose.`
               : `Imperative prose rule lacks a deterministic hook or @guard annotation.`,
-            suggestion: 'Run `skillc compile` to generate deterministic PreToolUse / pre-commit guards.',
+            suggestion: 'Run `hardrule compile` to generate deterministic PreToolUse / pre-commit guards.',
           });
         }
       }

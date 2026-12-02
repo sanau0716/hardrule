@@ -1,4 +1,4 @@
-name: skillc CI
+name: hardrule CI
 
 on:
   push:
@@ -13,9 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build and test skillc
+      - name: Build and test hardrule
         run: |
           npm ci
           npm test
-      - name: Run skillc audit on demo workspace
+      - name: Run hardrule audit on demo workspace
         run: node dist/src/cli.js audit examples/vulnerable-workspace

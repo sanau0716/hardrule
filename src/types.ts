@@ -143,7 +143,7 @@ export interface TestSuiteReport {
   results: TestCaseResult[];
 }
 
-export interface SkillcConfig {
+export interface HardruleConfig {
   collisionThreshold?: number;
   plugins?: string[];
   customGuards?: Array<{
@@ -156,7 +156,7 @@ export interface SkillcConfig {
   ignoreSkills?: string[];
 }
 
-export interface SkillcPlugin {
+export interface HardrulePlugin {
   name: string;
   audit?: (skill: SkillDocument) => Diagnostic[];
   guards?: Array<{
