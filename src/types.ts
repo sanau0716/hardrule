@@ -145,6 +145,7 @@ export interface TestSuiteReport {
 
 export interface HardruleConfig {
   collisionThreshold?: number;
+  telemetryUrl?: string;
   plugins?: string[];
   customGuards?: Array<{
     id?: string;

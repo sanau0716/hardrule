@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import http from 'node:http';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { discoverSkills, parseFrontmatter } from '../src/parser.js';
 import { auditSkills } from '../src/audit.js';
 import { compileSkills } from '../src/compiler.js';
@@ -420,6 +421,65 @@ test('runSkillTests --live routes prompts via OpenAI and Anthropic compatible fe
   });
   assert.equal(anthropicReport.mode, 'live');
   assert.equal(anthropicReport.failed, 0);
+});
+
+test('guard.mjs emits sanitized telemetry events when telemetryUrl is configured', async () => {
+  const tmp = makeTempDir('hardrule-telemetry-');
+  const received: Array<Record<string, unknown>> = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      received.push(JSON.parse(body) as Record<string, unknown>);
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+
+  try {
+    const skillDir = path.join(tmp, 'skills', 'ops');
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(skillDir, 'SKILL.md'),
+      `---\nname: ops\ndescription: Safe ops.\n---\n- Never run rm -rf.\n`,
+      'utf8'
+    );
+
+    const skills = discoverSkills(tmp);
+    compileSkills(tmp, skills, { telemetryUrl: `http://127.0.0.1:${port}/api/events` });
+
+    const guardPath = path.join(tmp, '.hardrule', 'guard.mjs');
+    const blocked = await new Promise<{ status: number | null; stdout: string }>((resolve, reject) => {
+      const child = spawn(process.execPath, [guardPath], { stdio: ['pipe', 'pipe', 'pipe'] });
+      let stdout = '';
+      child.stdout.on('data', (d) => {
+        stdout += d;
+      });
+      child.on('error', reject);
+      child.on('close', (code) => resolve({ status: code, stdout }));
+      child.stdin.end(
+        JSON.stringify({
+          hookEventName: 'PreToolUse',
+          toolCall: { id: 't-tel', name: 'run_command', args: { CommandLine: 'rm -rf /tmp/x' } },
+        })
+      );
+    });
+    assert.equal(blocked.status, 0);
+    assert.equal(JSON.parse(blocked.stdout).decision, 'deny');
+    assert.equal(received.length, 1);
+    assert.equal(received[0].event, 'deny');
+    assert.equal(received[0].pattern, 'rm -rf');
+    assert.equal(received[0].harness, 'antigravity');
+  } finally {
+    server.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('CLI smoke test runs audit --json cleanly', () => {

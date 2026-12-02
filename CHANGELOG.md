@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- Opt-in `--telemetry-url` flag (and `telemetryUrl` in `hardrule.config.json` / `HARDRULE_TELEMETRY_URL` env var) for `.hardrule/guard.mjs` to emit sanitized `allow`/`deny` events to Hardrule Cloud or any webhook endpoint with `HARDRULE_API_KEY` Bearer support.
+- `.github/FUNDING.yml` and "For Teams & Enterprise" section in `README.md`.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

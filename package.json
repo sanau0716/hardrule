@@ -1,6 +1,6 @@
 {
   "name": "hardrule",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Compiler, linter, and deterministic guardrail enforcer for SKILL.md, GEMINI.md, AGENTS.md, and .cursorrules across Claude Code, Antigravity, Cursor, Codex, Gemini CLI, and Copilot.",
   "author": "Alvin Belmonte",
   "repository": {

@@ -183,6 +183,13 @@ This audits `examples/vulnerable-workspace`, demonstrating trigger collisions (`
 
 See [BENCHMARK.md](./BENCHMARK.md) for our audit of **21 public GitHub AI skill repositories (`1,877` files)**.
 
+---
+
+## For Teams & Enterprise
+
+- **Custom Guardrail Audits & Policy Setup:** Shipping Claude Code, Antigravity, or Cursor across an engineering org? Reach out (`sanau0716@gmail.com`) or [open a Discussion](https://github.com/sanau0716/hardrule/discussions) for custom `hardrule.plugins.mjs` rule packs, CI lockfile governance, and skill disambiguation audits.
+- **Self-Hosted / Cloud Telemetry:** Pass `--telemetry-url https://your-endpoint/api/events` (or `HARDRULE_TELEMETRY_URL`) to `hardrule compile` so `.hardrule/guard.mjs` reports sanitized `allow`/`deny` hook events to your internal dashboard or Slack alert pipeline.
+
 ## License
 
-MIT
+MIT — Copyright (c) 2026 Alvin Belmonte
